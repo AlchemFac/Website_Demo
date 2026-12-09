@@ -13,3 +13,23 @@ test-results/
 
 .package-starter-dist/
 .package-business-dist/
+
+# Generated delivery reports and private local material
+.delivery/
+.client-operations*
+.dev.vars*
+.wrangler/
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.har
+credentials.json
+service-account*.json
+
+/ops/
+/private/
+/backups/
+.npmrc
+.netrc

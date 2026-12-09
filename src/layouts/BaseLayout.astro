@@ -3,6 +3,8 @@ import { business } from '../config/business';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/global.css';
+import { structuredData } from '../config/structuredData';
+import { organizationSchema, serializeSchema } from '../lib/structured-data';
 import { indexingAllowed } from '../config/seo.mjs';
 interface Props {
   title: string;
@@ -21,6 +23,9 @@ const canonical =
   !noIndex && Astro.site
     ? new URL(Astro.url.pathname, Astro.site).href
     : undefined;
+const schema = !noIndex
+  ? organizationSchema(business, Astro.site, structuredData)
+  : undefined;
 const { colors } = business.branding;
 const themeStyle = [
   `--color-primary: ${colors.primary}`,
@@ -49,6 +54,9 @@ const themeStyle = [
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     {canonical && <link rel="canonical" href={canonical} />}
+    {schema && (
+      <script type="application/ld+json" set:html={serializeSchema(schema)} />
+    )}
     <meta property="og:type" content="website" />
     <meta
       property="og:title"

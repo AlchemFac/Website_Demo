@@ -51,3 +51,10 @@ Build-time branding checks use `src/lib/branding-checks.ts`. For a client releas
 run `npm run validate`; for intentional demo review use `npm run validate -- --demo`.
 The strict command flags the default demo as unfinished; see CLIENT_SETUP.md for
 errors versus warnings and manual checks.
+
+The delivery toolkit reads these same modules; it does not introduce another client
+configuration database. `website.contact` selects the existing form or direct
+phone/email contact. `structuredData.ts` configures factual JSON-LD; default to
+Organization when no approved public business address is supplied. Toolkit policy
+in `toolkit/delivery.config.mjs` controls checks, not business copy. See the
+[toolkit guide](../../toolkit/README.md) for initialization and release profiles.

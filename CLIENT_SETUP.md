@@ -566,3 +566,16 @@ real-client release workflow, use `npm run validate && npm run build` as the bui
 command (or require equivalent CI checks). Keep the demo's ordinary `npm run build`
 so demonstration deployments remain possible. Do not use `--demo` to bypass a real
 client's release gate. No hosting command has been changed here.
+
+## Automate delivery and client setup
+
+See [toolkit/README.md](toolkit/README.md). Use `delivery:init` with a one-time public
+input file to create a new project without copying this repository's history or
+local environment. Finish existing configuration files rather than retaining a
+second client-data source. Select `website.contact='direct'` in
+`src/config/website.ts` for phone/email-only contact; the default remains `form`.
+
+Run demo/preview checks while preparing content, then strict release checks against
+approved facts. Generate the client guide with `npm run delivery:handover`; account
+ownership, billing/recovery status and maintenance records belong outside the web
+repository. Never put credentials into configuration inputs, reports or documentation.

@@ -4,6 +4,29 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      performance:
+        description: Run measured mobile Lighthouse audits
+        type: boolean
+        default: false
+      deployment_url:
+        description: Optional approved public HTTPS origin for read-only verification
+        type: string
+        required: false
+      verification_profile:
+        description: Expected live indexing profile
+        type: choice
+        options: [preview, release]
+        default: preview
+      allow_indexing:
+        description: Expect the live release to be indexable
+        type: boolean
+        default: false
+      release_id:
+        description: Optional expected public Git SHA from the deployment
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -12,25 +35,146 @@ concurrency:
   group: site-checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
 jobs:
   verify:
     name: Format, types, build, and browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      ASTRO_TELEMETRY_DISABLED: '1'
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: npm run test:toolkit
       - run: npm run verify
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: browser-test-results
           path: test-results/
+          retention-days: 7
+
+  delivery:
+    name: Delivery quality (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [starter, business]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run delivery:check -- --profile demo --package ${{ matrix.package }}
+      - run: npm run delivery:handover
+        env:
+          WEBSITE_PACKAGE: ${{ matrix.package }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: delivery-${{ matrix.package }}
+          path: |
+            .delivery/reports/
+            .delivery/handover/
+          retention-days: 7
+          include-hidden-files: true
+
+  security:
+    name: Redacted secret and dependency checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run delivery:secrets:install
+      - run: npm run delivery:secrets
+      - run: npm audit --audit-level=high
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: redacted-security-results
+          path: .delivery/reports/secrets-*.json
+          include-hidden-files: true
+          retention-days: 7
+
+  performance:
+    if: github.event_name == 'workflow_dispatch' && inputs.performance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run delivery:performance
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: measured-mobile-performance
+          path: .delivery/reports/performance-*.json
+          include-hidden-files: true
+          retention-days: 7
+
+  live-verification:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deployment_url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DELIVERY_URL: ${{ inputs.deployment_url }}
+      DELIVERY_PROFILE: ${{ inputs.verification_profile }}
+      DELIVERY_EXPECTED_RELEASE: ${{ inputs.release_id }}
+      SITE_URL: ${{ inputs.deployment_url }}
+      ALLOW_INDEXING: ${{ inputs.allow_indexing }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify approved deployment without submitting forms
+        shell: bash
+        run: |
+          args=(--url "$DELIVERY_URL" --profile "$DELIVERY_PROFILE")
+          if [ -n "$DELIVERY_EXPECTED_RELEASE" ]; then
+            args+=(--release-id "$DELIVERY_EXPECTED_RELEASE")
+          fi
+          node toolkit/cli.mjs verify-live "${args[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: read-only-deployment-results
+          path: .delivery/reports/verify-live-*.json
+          include-hidden-files: true
           retention-days: 7

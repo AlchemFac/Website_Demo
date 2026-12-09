@@ -1,0 +1,10 @@
+# Use the OSS CLI default rules. Do not blanket-ignore tests or source code.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Dependencies, Git internals and generated QA artifacts only"
+paths = [
+  '''(^|/)(node_modules|\.git|\.delivery|dist|playwright-report|test-results)/''',
+  '''(^|/)\.(site-test-dist|submission-test-dist|package-starter-dist|package-business-dist)/'''
+]

@@ -53,6 +53,7 @@ export function validateLaunch(
   config: LaunchConfig,
   root: string,
   demo = false,
+  options: { contactRequired?: boolean; privacyRequired?: boolean } = {},
 ): ConfigIssue[] {
   const issues: ConfigIssue[] = [];
   const add = (
@@ -322,14 +323,15 @@ export function validateLaunch(
     );
   const formId = env.PUBLIC_FORMSPREE_FORM_ID?.trim() || '',
     siteKey = env.PUBLIC_TURNSTILE_SITE_KEY?.trim() || '';
-  if (!formId && !siteKey)
+  if (!formId && !siteKey && options.contactRequired !== false)
     launch(
       'contactForm',
       'Configure both public identifiers in build settings and complete client-owned provider setup.',
     );
   else if (
-    !/^[a-zA-Z0-9]{6,64}$/.test(formId) ||
-    !/^[a-zA-Z0-9_-]{10,128}$/.test(siteKey)
+    (formId || siteKey) &&
+    (!/^[a-zA-Z0-9]{6,64}$/.test(formId) ||
+      !/^[a-zA-Z0-9_-]{10,128}$/.test(siteKey))
   )
     add(
       'error',
@@ -348,7 +350,10 @@ export function validateLaunch(
       'After deployment, verify allowed hostnames, server token rejection, provider acceptance, and actual inbox receipt with owner authorization.',
     );
   const privacy = config.privacy;
-  if (!privacy.enabled || !privacy.clientApproved)
+  if (
+    options.privacyRequired !== false &&
+    (!privacy.enabled || !privacy.clientApproved)
+  )
     launch(
       'privacy',
       'Enable the auxiliary Privacy page and obtain client approval after replacing every placeholder.',

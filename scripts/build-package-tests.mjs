@@ -10,6 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
+import { setExportValue } from '../toolkit/lib/initialize.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -33,6 +34,16 @@ try {
     join(root, 'node_modules'),
     join(fixture, 'node_modules'),
     'junction',
+  );
+  const websiteFile = join(fixture, 'src/config/website.ts');
+  writeFileSync(
+    websiteFile,
+    setExportValue(
+      readFileSync(websiteFile, 'utf8'),
+      'website',
+      ['contact'],
+      'form',
+    ),
   );
   const businessFile = join(fixture, 'src/config/business.ts');
   const source = readFileSync(businessFile, 'utf8');

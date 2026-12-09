@@ -180,3 +180,16 @@ intentionally reports blocking errors. `npm run validate -- --demo` reviews the 
 with expected launch gaps as warnings. See [client setup](CLIENT_SETUP.md#pre-launch-validation-offline)
 for fixes, exit codes, limits and how to gate an approved release. Neither command
 deploys or sends inquiries.
+
+## Website Delivery Toolkit
+
+The [delivery toolkit guide](toolkit/README.md) documents safe project initialization,
+profile-aware validation, isolated build/link/mobile/axe checks, measured Lighthouse
+reports, redacted secret scanning, read-only deployment verification and generated
+client handover guides. Existing `src/config/` files remain the public source of truth.
+Private account/ownership records stay outside this repository; never put passwords,
+private API keys or recovery codes into project documentation.
+
+Start with `npm run delivery:check -- --profile demo`. Strict release checks use
+`--profile release`; passing the demo suite is not release approval. Reports and
+handover output are ignored under `.delivery/`. No toolkit command deploys a site.

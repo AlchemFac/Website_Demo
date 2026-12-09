@@ -1,6 +1,8 @@
 import { business } from './business.ts';
 /** Client-editable demonstration copy. Keep claims and demo notices truthful. */
 const demoContactContent = {
+  directDescription:
+    'Explore the sample contact details. This fictional business does not accept real inquiries.',
   eyebrow: 'A fresh start begins with a conversation',
   title: 'Let’s talk about your space.',
   informationLabel: 'Sample business information',
@@ -43,6 +45,8 @@ const demoFormMessages = {
 /** Approved client copy belongs here. A live form is not a booking or delivery guarantee. */
 const productionContactContent = {
   ...demoContactContent,
+  directDescription:
+    'Contact us by phone or email to discuss your service needs.',
   informationLabel: 'Business information',
   configuredDescription:
     'Send your inquiry using the form below. We can discuss your priorities and confirm the proposed scope before scheduling.',

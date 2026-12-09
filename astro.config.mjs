@@ -63,6 +63,16 @@ export default defineConfig({
       name: 'static-site-discovery',
       hooks: {
         'astro:build:done': async ({ dir }) => {
+          const releaseId =
+            process.env.DELIVERY_RELEASE_ID ||
+            process.env.CF_PAGES_COMMIT_SHA ||
+            '';
+          if (/^[a-f0-9]{7,40}$/i.test(releaseId))
+            await writeFile(
+              new URL('delivery-release.json', dir),
+              JSON.stringify({ releaseId }) + '\n',
+            );
+          else await rm(new URL('delivery-release.json', dir), { force: true });
           await writeFile(
             new URL('robots.txt', dir),
             robotsText(site, indexable),

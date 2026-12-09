@@ -5,6 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ContactForm from '../components/ContactForm.astro';
 import { contactForm } from '../config/contactForm';
+import { website } from '../config/website';
 import { business } from '../config/business';
 ---
 
@@ -19,22 +20,41 @@ import { business } from '../config/business';
       eyebrow={contactContent.eyebrow}
       title={contactContent.title}
       description={
-        contactForm.configured
-          ? contactContent.configuredDescription
-          : contactContent.offlineDescription
+        website.contact === 'direct'
+          ? contactContent.directDescription
+          : contactForm.configured
+            ? contactContent.configuredDescription
+            : contactContent.offlineDescription
       }
     />
   </section>
-  <div class="contact-layout">
+  <div
+    class:list={[
+      'contact-layout',
+      { 'contact-layout--direct': website.contact === 'direct' },
+    ]}
+  >
     <aside class="contact-info" aria-label={contactContent.informationLabel}>
       <section class="panel" aria-labelledby="details-title">
         <h2 id="details-title">{contactContent.detailsTitle}</h2>
         <p>{business.name}</p>
         <dl>
           <dt>Phone</dt>
-          <dd>{business.phone.display}</dd>
+          <dd>
+            {website.contact === 'direct' ? (
+              <a href={business.phone.href}>{business.phone.display}</a>
+            ) : (
+              business.phone.display
+            )}
+          </dd>
           <dt>Email</dt>
-          <dd>{business.email}</dd>
+          <dd>
+            {website.contact === 'direct' ? (
+              <a href={`mailto:${business.email}`}>{business.email}</a>
+            ) : (
+              business.email
+            )}
+          </dd>
         </dl>
         <p class="note">{contactContent.detailsNotice}</p>
       </section>
@@ -59,7 +79,7 @@ import { business } from '../config/business';
         <p class="note">{contactContent.areasNotice}</p>
       </section>
     </aside>
-    <ContactForm />
+    {website.contact === 'form' && <ContactForm />}
   </div>
 </BaseLayout>
 <style>
@@ -67,6 +87,9 @@ import { business } from '../config/business';
     display: grid;
     gap: var(--space-6);
     align-items: start;
+  }
+  .contact-layout--direct {
+    grid-template-columns: 1fr !important;
   }
   .contact-info {
     display: grid;

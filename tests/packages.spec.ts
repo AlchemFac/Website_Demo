@@ -165,3 +165,23 @@ test('Privacy is auxiliary, accessible, and indexes only with approval', async (
     approvedFixture ? 1 : 0,
   );
 });
+
+test('approved public pages emit factual Organization JSON-LD without invented local facts', async ({
+  page,
+}, info) => {
+  await page.goto('/');
+  const schema = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ||
+      '',
+  );
+  expect(schema['@context']).toBe('https://schema.org');
+  expect(schema['@type']).toBe('Organization');
+  expect(schema.url).toBe('https://packages.example/');
+  expect(schema.address).toBeUndefined();
+  expect(schema.aggregateRating).toBeUndefined();
+  expect(schema.openingHours).toBeUndefined();
+  await page.goto('/privacy/');
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(
+    info.project.name === 'business' ? 1 : 0,
+  );
+});

@@ -18,20 +18,32 @@
     "test:seo": "node --test tests/seo.test.mjs",
     "test:packages": "node scripts/build-package-tests.mjs && playwright test --config playwright.packages.config.ts",
     "test:config": "node --test tests/branding.test.mjs tests/contact-copy.test.mjs tests/launch-validation.test.mjs",
-    "validate": "node scripts/validate.mjs"
+    "validate": "node scripts/validate.mjs",
+    "delivery:init": "node toolkit/cli.mjs init",
+    "delivery:check": "node toolkit/cli.mjs check",
+    "delivery:performance": "node toolkit/cli.mjs performance",
+    "delivery:verify-live": "node toolkit/cli.mjs verify-live",
+    "delivery:handover": "node toolkit/cli.mjs handover",
+    "delivery:secrets": "node toolkit/cli.mjs secrets",
+    "delivery:secrets:install": "node --use-env-proxy toolkit/install-gitleaks.mjs",
+    "test:toolkit": "node --test tests/toolkit/*.test.mjs",
+    "delivery": "node toolkit/cli.mjs"
   },
   "dependencies": {
-    "astro": "7.4.4"
+    "astro": "7.4.14"
   },
   "engines": {
     "node": ">=22.23.4"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "^1.65.0",
     "@types/node": "^24.19.2",
+    "lighthouse": "13.7.0",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^1.1.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vite": "8.4.2"
   }
 }

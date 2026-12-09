@@ -21,6 +21,11 @@ const selectedPackage = env.WEBSITE_PACKAGE?.trim() || 'business';
 if (selectedPackage !== 'starter' && selectedPackage !== 'business') {
   throw new Error('WEBSITE_PACKAGE must be starter or business.');
 }
-export const website: { package: WebsitePackage } = {
-  package: selectedPackage,
-};
+export const website: { package: WebsitePackage; contact: 'form' | 'direct' } =
+  {
+    package: selectedPackage,
+    contact: 'form',
+  };
+
+if (!['form', 'direct'].includes(website.contact))
+  throw new Error('website.contact must be form or direct.');
